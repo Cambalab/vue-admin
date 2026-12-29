@@ -1,25 +1,39 @@
-const Ipsum = require('bavaria-ipsum')
+const { generateModel } = require('fake-data-generator')
 
 module.exports = function(app) {
-  const ipsum = new Ipsum()
+  const model = {
+    config: {
+      locale: 'en',
+    },
+    model: {
+      type: 'Object',
+      value: {
+        id: {
+          type: 'randomNumberBetween',
+          value: [1, 2500000],
+        },
+        title: {
+          type: 'faker',
+          value: 'lorem.words',
+        },
+        content: {
+          type: 'faker',
+          value: 'lorem.paragraph',
+        },
+        views: {
+          type: 'randomNumberBetween',
+          value: [0, 100000],
+        },
+      },
+    },
+  }
 
-  const articles = [
-    {
-      id: 1,
-      title: ipsum.generateSentence(),
-      content: ipsum.generateParagraph(),
-    },
-    {
-      id: 2,
-      title: ipsum.generateSentence(),
-      content: ipsum.generateParagraph(),
-    },
-    {
-      id: 3,
-      title: ipsum.generateSentence(),
-      content: ipsum.generateParagraph(),
-    },
-  ]
+  const articles = generateModel({
+    amountArg: 3,
+    modelArg: model,
+    inputType: 'object',
+    outputType: 'object',
+  })
 
   app.get('/api/articles', (req, res) => {
     res.json(articles)
@@ -40,6 +54,7 @@ module.exports = function(app) {
     if (index >= 0) {
       article.title = body.title
       article.content = body.content
+      if (body.views !== undefined) article.views = body.views
       articles[index] = article
     }
 
@@ -54,6 +69,7 @@ module.exports = function(app) {
     if (index >= 0) {
       article.title = body.title
       article.content = body.content
+      if (body.views !== undefined) article.views = body.views
       articles[index] = article
     }
 
@@ -82,6 +98,7 @@ module.exports = function(app) {
       id,
       title: body.title,
       content: body.content,
+      views: body.views !== undefined ? body.views : 0,
     }
 
     articles.push(article)

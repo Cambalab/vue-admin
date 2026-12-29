@@ -1,31 +1,55 @@
-const Ipsum = require('bavaria-ipsum')
+const { generateModel } = require('fake-data-generator')
 
 module.exports = function(app) {
-  const ipsum = new Ipsum()
+  const model = {
+    config: {
+      locale: 'en',
+    },
+    model: {
+      type: 'Object',
+      value: {
+        id: {
+          type: 'randomNumberBetween',
+          value: [1, 2500000],
+        },
+        name: {
+          type: 'faker',
+          value: 'lorem.sentence',
+        },
+        articles: {
+          type: 'Array',
+          options: {
+            size: 0,
+          },
+          value: {
+            type: 'Object',
+            value: {},
+          },
+        },
+        issue: {
+          type: 'prepend',
+          options: {
+            text: '#',
+          },
+          value: {
+            type: 'randomNumberBetween',
+            value: [1, 2500],
+          },
+        },
+        publisher: {
+          type: 'faker',
+          value: 'lorem.paragraph',
+        },
+      },
+    },
+  }
 
-  const magazines = [
-    {
-      id: 1,
-      name: 'Console log Oriented Programming',
-      articles: [1, 2, 3],
-      issue: '#20',
-      publisher: ipsum.generateParagraph(1),
-    },
-    {
-      id: 2,
-      name: ipsum.generateSentence(),
-      articles: [],
-      issue: '#13',
-      publisher: ipsum.generateParagraph(1),
-    },
-    {
-      id: 3,
-      name: ipsum.generateSentence(),
-      articles: [],
-      issue: '#7',
-      publisher: ipsum.generateParagraph(1),
-    },
-  ]
+  const magazines = generateModel({
+    amountArg: 40,
+    modelArg: model,
+    inputType: 'object',
+    outputType: 'object',
+  })
 
   app.get('/api/magazines', (req, res) => {
     res.json(magazines)
